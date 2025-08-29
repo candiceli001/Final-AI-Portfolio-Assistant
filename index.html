@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with Candice - UX Design Leader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Adelle+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --primary-white: #ffffff;
+            --pastel-pink: #f5c2c7;
+            --light-pink: #fdf2f3;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Adelle Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--primary-white);
+            color: var(--primary-black);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-black);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--light-pink);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--pastel-pink);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .suggested-questions {
+            margin-bottom: 20px;
+        }
+
+        .suggested-questions h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--gray-700);
+        }
+
+        .question-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .question-btn {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .question-btn:hover {
+            background: var(--light-pink);
+            border-color: var(--pastel-pink);
+            color: var(--primary-black);
+        }
+
+        .question-btn:focus {
+            outline: 2px solid var(--pastel-pink);
+            outline-offset: 2px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+            min-height: 300px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .message-content {
+            background: var(--gray-100);
+            color: var(--primary-black);
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--gray-100);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: 80px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gray-600);
+            border-radius: 50%;
+            animation: typingDots 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingDots {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            padding: 20px 0;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--pastel-pink);
+        }
+
+        .send-btn {
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .send-btn:hover {
+            background: var(--gray-700);
+            transform: translateY(-1px);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .send-btn:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-btn:focus {
+            outline: 2px solid var(--pastel-pink);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .message-content {
+                max-width: 90%;
+            }
+            
+            .question-buttons {
+                flex-direction: column;
+            }
+            
+            .question-btn {
+                text-align: left;
+            }
+        }
+
+        /* Screen reader only content */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Hi, I'm Candice!</h1>
+            <p>UX Design Leader & Nielsen Norman Group Certified Professional</p>
+            <div class="status-indicator">
+                <div class="status-dot" aria-hidden="true"></div>
+                <span>Available for new opportunities</span>
+            </div>
+        </header>
+
+        <main class="chat-container">
+            <section class="suggested-questions">
+                <h3>Ask me about:</h3>
+                <div class="question-buttons" role="group" aria-label="Suggested questions">
+                    <button class="question-btn" data-question="Tell me about your experience leading design teams">Leadership Experience</button>
+                    <button class="question-btn" data-question="What are your key achievements and impact metrics?">Key Achievements</button>
+                    <button class="question-btn" data-question="What makes you a good fit for senior product design roles?">Why Hire Me</button>
+                    <button class="question-btn" data-question="Tell me about your experience with AI and design systems">AI & Design Systems</button>
+                    <button class="question-btn" data-question="What's your approach to cross-functional collaboration?">Collaboration Style</button>
+                    <button class="question-btn" data-question="Tell me about your mentoring and coaching experience">Mentoring Experience</button>
+                </div>
+            </section>
+
+            <div class="messages" role="log" aria-label="Chat messages" aria-live="polite"></div>
+            
+            <div class="message bot" style="justify-content: flex-start;">
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                    <span class="sr-only">Candice is typing...</span>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <label for="messageInput" class="sr-only">Type your question</label>
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    class="input-field" 
+                    placeholder="Ask me anything about my experience, skills, or approach..."
+                    maxlength="500"
+                >
+                <button type="button" class="send-btn" id="sendBtn" aria-label="Send message">
+                    Send
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        class PortfolioChatbot {
+            constructor() {
+                this.messagesContainer = document.querySelector('.messages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                this.questionButtons = document.querySelectorAll('.question-btn');
+                
+                this.responses = {
+                    // Leadership and Management
+                    'leadership': `I've been leading design teams for 8+ years across major companies like Scotiabank, Thomson Reuters, and BMO. At Scotiabank, I was hired as the first design lead for three major business lines at Scotia Wealth Management, introducing design resources for the first time.
+
+I believe in servant leadership - empowering my team through mentorship, clear feedback, and creating environments where designers can do their best work. I've successfully mentored designers at CareerFoundry since 2022 and have consistently coached team members throughout my career.
+
+My leadership style focuses on strategic thinking while staying hands-on with the craft. I establish design systems and processes that scale, while ensuring we're always aligned with business goals.`,
+
+                    'experience': `I bring 16+ years of product design experience with a proven track record of leading design across complex, high-leverage product areas. Here are some key highlights:
+
+**Current**: Self-employed UX & Design Services + UX Mentor at CareerFoundry
+**2023-2025**: Product Design Lead at Scotiabank (via Proviso) - Led UX strategy across multiple product teams, increased advisor efficiency by 30% with AI-powered tools
+**2022-2023**: Lead UX Designer at Thomson Reuters FindLaw - Increased user satisfaction by 30% through end-to-end journey design
+**2018-2022**: Senior UX Designer at ADESA/Open Lane - Led design for OLIQ platform supporting 1.4M annual transactions
+**2015-2018**: UX Lead at BMO - Led redesign resulting in 30% increase in user engagement
+
+I'm Nielsen Norman Group UX-certified and have extensive experience with AI/ML integration, design systems, and cross-functional collaboration.`,
+
+                    'achievements': `Here are some key impact metrics from my career:
+
+🎯 **30% increase in advisor efficiency** at Scotiabank through AI-powered financial planning tool integration
+📈 **30% increase in user satisfaction scores** at Thomson Reuters through comprehensive UX redesign  
+🚀 **30% increase in user engagement** at BMO through strategic product journey redesigns
+💼 **1.4M transactions/year** supported through my UX leadership at ADESA's OLIQ platform
+⚡ **30% increase in cross-functional collaboration efficiency** through design systems I established
+🎓 **2+ years mentoring** aspiring UX designers at CareerFoundry
+
+I've also represented teams at major strategy conferences and consistently delivered measurable business impact through user-centered design.`,
+
+                    'fit': `I'm an ideal fit for senior product design roles because I bring the perfect combination of strategic thinking and hands-on execution:
+
+**Strategic Leadership**: I've successfully shaped product strategy and driven design execution across complex domains, from financial services to legal tech to automotive marketplaces.
+
+**Cross-functional Excellence**: I have exceptional ability to partner with Product and Engineering teams, influencing roadmaps by translating technical constraints into superior customer outcomes.
+
+**AI & Innovation**: I have hands-on experience integrating AI/ML features (like the financial planning tool at Scotiabank) and stay current with emerging technologies.
+
+**Scalable Systems**: I create design systems and frameworks that scale across multiple teams and products.
+
+**Proven Impact**: My work consistently delivers measurable results - 30% improvements in key metrics across different companies and domains.
+
+**Ambiguity Comfort**: I thrive in ambiguous environments, leading through action and prioritizing tangible customer impact over conceptual planning.`,
+
+                    'ai': `I have significant hands-on experience with AI integration in product design:
+
+**Recent AI Work**: At Scotiabank, I led the integration of the first AI-powered financial planning tool into Salesforce, resulting in 30% increased advisor efficiency. This involved designing complex workflows that made AI recommendations transparent and actionable for financial advisors.
+
+**Current Learning**: I'm currently completing the "AI for Designers" course through Interaction Design Foundation (2025) to stay ahead of emerging AI/UX patterns.
+
+**Design Systems Expertise**: Throughout my career, I've established scalable design systems at companies like ADESA, Scotiabank, and BMO. I understand how to create frameworks that maintain consistency while allowing for innovation.
+
+**Enterprise AI Understanding**: My experience spans complex enterprise systems including CRM, financial planning tools, and legal tech platforms - all areas where AI integration is becoming critical.
+
+I'm passionate about designing AI experiences that feel intuitive and trustworthy, making complex technology accessible to end users.`,
+
+                    'collaboration': `Cross-functional collaboration is one of my core strengths. Here's my approach:
+
+**Strategic Partnership**: I don't just execute designs - I actively influence product strategy and roadmap decisions. At Scotiabank, I partnered strategically with Product and Engineering to drive team strategy across multiple business lines.
+
+**Translation Skills**: I excel at translating technical constraints into superior customer outcomes. This helps engineering teams understand the 'why' behind design decisions while helping product teams see technical possibilities.
+
+**Constructive Debate**: I bring strong opinions backed by research and data, but I'm always open to constructive debate. I believe the best solutions come from diverse perspectives collaborating effectively.
+
+**Rapid Alignment**: I help teams align efficiently to advance work. At Thomson Reuters, I facilitated design team rituals that fostered a championship environment and accelerated decision-making.
+
+**Stakeholder Communication**: I've successfully collaborated with senior stakeholders across all organizational levels, from individual contributors to C-suite executives, adapting my communication style to each audience.`,
+
+                    'mentoring': `Mentoring and developing talent is a core part of who I am as a leader:
+
+**Current Mentoring**: I've been a UX Mentor at CareerFoundry since 2022, guiding aspiring designers through "Intro to UX" and "UX Immersion" courses. I help accelerate their skill development and successful career transitions.
+
+**Team Development**: Throughout my leadership roles, I've consistently coached and mentored team members. At BMO, I mentored and coached a team of 2 designers, fostering a culture of growth and continuous improvement.
+
+**Feedback Culture**: I believe in providing constructive, actionable feedback at all organizational levels. I've promoted cultures of constructive critique and collaboration wherever I've worked.
+
+**Knowledge Sharing**: I actively contribute to design leadership communities and believe in sharing expertise to elevate the entire field.
+
+**Growth Mindset**: My approach focuses on helping designers develop both craft skills and strategic thinking, preparing them for leadership roles themselves.
+
+The designers I've mentored have gone on to secure positions at major tech companies and design agencies.`,
+
+                    'default': `I'm a Nielsen Norman Group certified UX Design Leader with 16+ years of experience leading design across complex product areas. I specialize in AI integration, design systems, cross-functional collaboration, and delivering measurable business impact.
+
+I'm passionate about creating user-centered solutions that solve real problems and drive business results. My experience spans financial services, legal tech, automotive, and more.
+
+What would you like to know more about? You can ask about my leadership experience, key projects, collaboration style, or anything else!`
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.sendBtn.addEventListener('click', () => this.handleSend());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleSend();
+                });
+                
+                this.questionButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const question = e.target.dataset.question;
+                        this.messageInput.value = question;
+                        this.handleSend();
+                    });
+                });
+
+                // Initial greeting
+                setTimeout(() => {
+                    this.addBotMessage("Hi there! 👋 I'm excited to chat about my UX design experience and how I can contribute to your team. Feel free to ask me anything or click on one of the suggested questions above!");
+                }, 500);
+            }
+
+            handleSend() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                this.addUserMessage(message);
+                this.messageInput.value = '';
+                this.sendBtn.disabled = true;
+                
+                setTimeout(() => {
+                    this.showTyping();
+                    setTimeout(() => {
+                        this.hideTyping();
+                        const response = this.getResponse(message);
+                        this.addBotMessage(response);
+                        this.sendBtn.disabled = false;
+                    }, 1000 + Math.random() * 1000);
+                }, 100);
+            }
+
+            addUserMessage(message) {
+                const messageEl = document.createElement('div');
+                messageEl.className = 'message user';
+                messageEl.innerHTML = `<div class="message-content">${this.escapeHtml(message)}</div>`;
+                this.messagesContainer.appendChild(messageEl);
+                this.scrollToBottom();
+            }
+
+            addBotMessage(message) {
+                const messageEl = document.createElement('div');
+                messageEl.className = 'message bot';
+                messageEl.innerHTML = `<div class="message-content">${this.formatMessage(message)}</div>`;
+                this.messagesContainer.appendChild(messageEl);
+                this.scrollToBottom();
+            }
+
+            showTyping() {
+                this.typingIndicator.style.display = 'flex';
+                this.scrollToBottom();
+            }
+
+            hideTyping() {
+                this.typingIndicator.style.display = 'none';
+            }
+
+            getResponse(message) {
+                const lowercaseMessage = message.toLowerCase();
+                
+                if (lowercaseMessage.includes('leadership') || lowercaseMessage.includes('manage') || lowercaseMessage.includes('lead') || lowercaseMessage.includes('team')) {
+                    return this.responses.leadership;
+                }
+                
+                if (lowercaseMessage.includes('experience') || lowercaseMessage.includes('background') || lowercaseMessage.includes('career') || lowercaseMessage.includes('work')) {
+                    return this.responses.experience;
+                }
+                
+                if (lowercaseMessage.includes('achievement') || lowercaseMessage.includes('impact') || lowercaseMessage.includes('metric') || lowercaseMessage.includes('result')) {
+                    return this.responses.achievements;
+                }
+                
+                if (lowercaseMessage.includes('fit') || lowercaseMessage.includes('hire') || lowercaseMessage.includes('why') || lowercaseMessage.includes('good')) {
+                    return this.responses.fit;
+                }
+                
+                if (lowercaseMessage.includes('ai') || lowercaseMessage.includes('design system') || lowercaseMessage.includes('artificial intelligence') || lowercaseMessage.includes('ml') || lowercaseMessage.includes('machine learning')) {
+                    return this.responses.ai;
+                }
+                
+                if (lowercaseMessage.includes('collaboration') || lowercaseMessage.includes('work with') || lowercaseMessage.includes('cross-functional') || lowercaseMessage.includes('partner')) {
+                    return this.responses.collaboration;
+                }
+                
+                if (lowercaseMessage.includes('mentor') || lowercaseMessage.includes('coach') || lowercaseMessage.includes('teach') || lowercaseMessage.includes('develop')) {
+                    return this.responses.mentoring;
+                }
+
+                // Education specific responses
+                if (lowercaseMessage.includes('education') || lowercaseMessage.includes('degree') || lowercaseMessage.includes('university') || lowercaseMessage.includes('certification')) {
+                    return `I have a strong educational foundation in design and UX:
+
+**Formal Education:**
+- Master's Degree in Digital Design Innovation from University of Waterloo (2004-2008)
+- Honours Bachelor of Design Degree from York University/Sheridan College (2004-2008) - Dean's Honour Roll
+
+**Professional Certifications:**
+- Nielsen Norman Group UX Certification (2021) - Interaction Design & Research Specialization
+- Currently completing "AI for Designers" through Interaction Design Foundation (2025)
+- Multiple IDF courses completed with 94-99% scores including "Design for a Better World with Don Norman"
+
+**Additional Training:**
+- SAfe Agile Methodology Certification (2018)
+- UC San Diego Interaction Design Specialization (98.1% - 2016)
+- Psychology for Digital Behavior Change Certificate (2016)
+
+I believe in continuous learning and staying current with industry best practices!`;
+                }
+
+                // Company specific responses
+                if (lowercaseMessage.includes('scotiabank') || lowercaseMessage.includes('financial')) {
+                    return `At Scotiabank (2023-2025), I had an incredible opportunity as the first Product Design Lead for Scotia Wealth Management:
+
+🏦 **First-time Design Leadership**: I was hired to introduce design resources for the first time across three major business lines
+📊 **AI Innovation**: Led the integration of the first AI-powered financial planning tool into Salesforce, increasing advisor efficiency by 30%
+🎯 **Strategic Impact**: Established UX strategy and roadmap priorities across multiple product teams
+🏆 **Recognition**: Represented the team at FutureFest, Scotiabank's annual strategy conference
+
+This role really showcased my ability to establish design functions from scratch in complex enterprise environments and deliver measurable business impact through AI integration.`;
+                }
+
+                // Default response with personality
+                const greetings = [
+                    "That's a great question! ",
+                    "Thanks for asking! ",
+                    "I'd love to share more about that! ",
+                    "Great point - let me tell you about that! "
+                ];
+                
+                const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+                return randomGreeting + this.responses.default;
+            }
+
+            formatMessage(message) {
+                // Convert markdown-style formatting to HTML
+                return message
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/🎯|📈|🚀|💼|⚡|🎓|👋|🏦|📊|🏆/g, '<span style="margin-right: 4px;">$&</span>')
+                    .replace(/\n\n/g, '<br><br>')
+                    .replace(/\n/g, '<br>');
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+                }, 100);
+            }
+        }
+
+        // Initialize the chatbot when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new PortfolioChatbot();
+        });
+    </script>
+</body>
+</html>
